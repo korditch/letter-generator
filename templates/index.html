@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор деловых писем</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-2: #eef3f1;
+      --line: #d9e1e7;
+      --text: #1f2933;
+      --muted: #62717f;
+      --accent: #1f7a68;
+      --accent-dark: #145c4d;
+      --accent-soft: #e3f3ef;
+      --warning: #9a5b00;
+      --danger: #b3261e;
+      --shadow: 0 10px 24px rgba(31, 41, 51, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    .side {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 24px;
+      background: #24312f;
+      color: #f7faf8;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: #e7b75f;
+      color: #24312f;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 0;
+      color: #cbd8d4;
+      font-size: .92rem;
+      line-height: 1.45;
+    }
+
+    .steps {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #dce6e3;
+      font-size: .92rem;
+    }
+
+    .step span {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.22);
+      display: grid;
+      place-items: center;
+      color: #e7b75f;
+      font-size: .78rem;
+      flex: 0 0 auto;
+    }
+
+    .side-note {
+      margin-top: auto;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 8px;
+      color: #dce6e3;
+      font-size: .85rem;
+      line-height: 1.45;
+      background: rgba(255,255,255,.05);
+    }
+
+    .workspace {
+      padding: 28px;
+    }
+
+    .topbar {
+      max-width: 1100px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0;
+    }
+
+    .topbar p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .form-layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .preview-canvas {
+      overflow: auto;
+      padding: 22px;
+      background: #e7edf1;
+    }
+
+    .preview-page {
+      width: min(100%, 794px);
+      min-height: 1123px;
+      margin: 0 auto;
+      padding: 56px 44px 76px 74px;
+      background: #fff;
+      color: #111;
+      box-shadow: 0 16px 34px rgba(31, 41, 51, .16);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .preview-page p {
+      margin: 0;
+    }
+
+    .preview-logo {
+      margin-bottom: 12px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .preview-header {
+      display: grid;
+      grid-template-columns: 9.5fr 7.5fr;
+      gap: 28px;
+      align-items: start;
+      margin-bottom: 10px;
+    }
+
+    .preview-sender {
+      font-size: 11px;
+    }
+
+    .preview-recipient {
+      font-size: 13px;
+    }
+
+    .preview-divider {
+      height: 1px;
+      margin: 8px 0 10px;
+      background: #111;
+    }
+
+    .preview-date-row,
+    .preview-signature {
+      display: grid;
+      grid-template-columns: 7.5fr 9.5fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .preview-subject {
+      margin-top: 18px;
+    }
+
+    .preview-greeting {
+      margin: 10px 0 8px;
+      text-align: center;
+    }
+
+    .preview-body p {
+      margin-bottom: 7px;
+      text-align: justify;
+      text-indent: 34px;
+    }
+
+    .preview-appendix-list {
+      margin-top: 10px;
+      white-space: pre-line;
+    }
+
+    .preview-signature {
+      grid-template-columns: 6fr 4fr 7fr;
+      margin-top: 24px;
+    }
+
+    .preview-sign-center {
+      text-align: center;
+      font-style: italic;
+    }
+
+    .preview-sign-right,
+    .preview-appendix-label {
+      text-align: right;
+    }
+
+    .preview-contact {
+      margin-top: 22px;
+    }
+
+    .preview-appendix-page {
+      min-height: 760px;
+      margin-top: 36px;
+      padding-top: 28px;
+      border-top: 1px dashed #bcc7cf;
+    }
+
+    .preview-appendix-title {
+      margin: 16px 0;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .section-title span {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: .8rem;
+      flex: 0 0 auto;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .section-body {
+      padding: 18px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .wide { grid-column: 1 / -1; }
+
+    .field {
+      min-width: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      color: #394854;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid #cdd7de;
+      border-radius: 7px;
+      background: #fbfcfd;
+      color: var(--text);
+      padding: 10px 11px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+
+    textarea {
+      min-height: 128px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(31, 122, 104, .14);
+      background: #fff;
+    }
+
+    .appendices {
+      display: grid;
+      gap: 12px;
+    }
+
+    .appendix-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .appendix-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .appendix-label {
+      color: var(--accent-dark);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      min-height: 40px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 750;
+      color: var(--text);
+      background: #fff;
+      transition: transform .12s, box-shadow .12s, background .12s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: .72;
+      cursor: wait;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(31, 122, 104, .22);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      border-color: var(--line);
+      background: #fff;
+    }
+
+    .btn-secondary:hover {
+      background: #f6f8fa;
+    }
+
+    .btn-add {
+      border-color: #98c7ba;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .btn-danger {
+      min-height: 32px;
+      padding: 6px 10px;
+      border-color: #f0c8c4;
+      background: #fff5f4;
+      color: var(--danger);
+    }
+
+    .footer-actions {
+      position: sticky;
+      bottom: 0;
+      padding: 14px 0 0;
+      background: linear-gradient(to top, var(--bg) 74%, rgba(244,246,248,0));
+    }
+
+    .footer-actions-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.96);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .status-line {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.42);
+      border-top-color: #fff;
+      animation: spin .7s linear infinite;
+    }
+
+    #toast-container {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+      display: grid;
+      gap: 8px;
+      width: min(360px, calc(100vw - 36px));
+    }
+
+    .toast {
+      border-radius: 8px;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size: .92rem;
+      line-height: 1.35;
+    }
+
+    .toast.success { border-left: 5px solid var(--accent); }
+    .toast.error { border-left: 5px solid var(--danger); }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 920px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        position: static;
+        height: auto;
+        padding: 22px;
+      }
+
+      .steps,
+      .side-note {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .workspace {
+        padding: 18px 14px 24px;
+      }
+
+      .topbar,
+      .footer-actions-inner {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .grid.two,
+      .grid.three {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-canvas {
+        padding: 14px;
+      }
+
+      .preview-page {
+        min-height: auto;
+        padding: 34px 24px 42px;
+      }
+
+      .preview-header,
+      .preview-date-row,
+      .preview-signature {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .actions,
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="side">
+      <div class="brand">
+        <div class="brand-mark">DOC</div>
+        <h1>Генератор деловых писем</h1>
+        <p>Заполните реквизиты, добавьте приложения и получите готовый DOCX или PDF.</p>
+      </div>
+
+      <div class="steps" aria-label="Этапы заполнения">
+        <div class="step"><span>1</span>Отправитель и реквизиты</div>
+        <div class="step"><span>2</span>Адресат и содержание</div>
+        <div class="step"><span>3</span>Подпись и приложения</div>
+      </div>
+
+      <div class="side-note">
+        Файл создается в папке generated и скачивается как Письмо.docx или Письмо.pdf. Старые документы автоматически очищаются.
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="topbar">
+        <div>
+          <h2>Новое письмо</h2>
+          <p>Поля со звездочкой обязательны для генерации документа.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="resetForm()">Сбросить</button>
+      </div>
+
+      <form id="letter-form" class="form-layout">
+        <section class="section">
+          <div class="section-header">
+            <div class="section-title">
+              <span>П</span>
+              <h3>Предпросмотр документа</h3>
+            </div>
+          </div>
+          <div class="preview-canvas">
+            <div id="preview-page" class="preview-page" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div class="section-title">
+              <span>О</span>
+              <h3>Организация-отправитель</h3>
+            </div>
+          </div>
+          <div class="section-body grid three">
+            <div class="field wide">
+              <label for="sender_org">Полное название <b class="req">*</b></label>
+              <input id="sender_org" type="text" name="sender_org" value="Общество с ограниченной ответственностью «Коротченко Групп»" required>
+            </div>
+            <div class="field">
+              <label for="sender_short">Краткое название</label>
+              <input id="sender_short" type="text" name="sender_short" value="ООО «Коротченко Групп»">
+            </div>
+            <div class="field">
+              <label for="sender_name">Контакт / подразделение</label>
+              <input id="sender_name" type="text" name="sender_name" placeholder="Канцелярия">
+            </div>
+            <div class="field">
+              <label for="sender_city">Город</label>
+              <input id="sender_city" type="text" name="sender_city" placeholder="Москва">
+            </div>
+            <div class="field wide">
+              <label for="sender_address">Адрес</label>
+              <input id="sender_address" type="text" name="sender_address" placeholder="109012, Москва, ул. Примерная, д. 1">
+            </div>
+            <div class="field">
+              <label for="sender_phone">Телефон</label>
+              <input id="sender_phone" type="text" name="sender_phone" value="(495) 123-44-55">
+            </div>
+            <div class="field">
+              <label for="sender_fax">Факс</label>
+              <input id="sender_fax" type="text" name="sender_fax" value="(495) 123-44-56">
+            </div>
+            <div class="field">
+              <label for="sender_email">E-mail</label>
+              <input id="sender_email" type="email" name="sender_email" value="info@company.ru">
+            </div>
+            <div class="field">
+              <label for="sender_okpo">ОКПО</label>
+              <input id="sender_okpo" type="text" name="sender_okpo" value="64609789">
+            </div>
+            <div class="field">
+              <label for="sender_ogrn">ОГРН</label>
+              <input id="sender_ogrn" type="text" name="sender_ogrn" value="1097654389076">
+            </div>
+            <div class="field">
+              <label for="sender_inn">ИНН</label>
+              <input id="sender_inn" type="text" name="sender_inn" value="7701234567">
+            </div>
+            <div class="field">
+              <label for="sender_kpp">КПП</label>
+              <input id="sender_kpp" type="text" name="sender_kpp" value="770605405">
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div class="section-title">
+              <span>Р</span>
+              <h3>Реквизиты письма</h3>
+            </div>
+          </div>
+          <div class="section-body grid four">
+            <div class="grid three wide">
+              <div class="field">
+                <label for="date-field">Дата <b class="req">*</b></label>
+                <input id="date-field" type="text" name="date" required>
+              </div>
+              <div class="field">
+                <label for="doc_number">Исходящий номер</label>
+                <input id="doc_number" type="text" name="doc_number" placeholder="1-5/29">
+              </div>
+              <div class="field">
+                <label for="reply_to_number">На номер</label>
+                <input id="reply_to_number" type="text" name="reply_to_number" placeholder="__________">
+              </div>
+              <div class="field">
+                <label for="reply_to_date">Дата входящего</label>
+                <input id="reply_to_date" type="text" name="reply_to_date" placeholder="_________">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div class="section-title">
+              <span>А</span>
+              <h3>Адресат</h3>
+            </div>
+          </div>
+          <div class="section-body grid two">
+            <div class="field">
+              <label for="recipient_post">Должность <b class="req">*</b></label>
+              <input id="recipient_post" type="text" name="recipient_post" value="Генеральному директору" required>
+            </div>
+            <div class="field">
+              <label for="recipient_org">Организация <b class="req">*</b></label>
+              <input id="recipient_org" type="text" name="recipient_org" value="ООО «Новые решения»" required>
+            </div>
+            <div class="field">
+              <label for="recipient_name">ФИО адресата <b class="req">*</b></label>
+              <input id="recipient_name" type="text" name="recipient_name" value="Петрову Петру Викторовичу" required>
+            </div>
+            <div class="field">
+              <label for="recipient_fax">Факс адресата</label>
+              <input id="recipient_fax" type="text" name="recipient_fax" placeholder="(495) 000-00-00">
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div class="section-title">
+              <span>Т</span>
+              <h3>Содержание</h3>
+            </div>
+          </div>
+          <div class="section-body grid two">
+            <div class="field wide">
+              <label for="letter_subject">Тема письма <b class="req">*</b></label>
+              <input id="letter_subject" type="text" name="letter_subject" value="О предоставлении информации" required>
+            </div>
+            <div class="field wide">
+              <label for="greeting">Приветствие</label>
+              <input id="greeting" type="text" name="greeting" placeholder="Если оставить пустым, будет заполнено автоматически">
+            </div>
+            <div class="field wide">
+              <label for="letter_body">Текст письма <b class="req">*</b></label>
+              <textarea id="letter_body" name="letter_body" required>Сообщаем Вам, что в соответствии с заключенным договором просим предоставить необходимые документы в срок до 01.06.2026.</textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div class="section-title">
+              <span>П</span>
+              <h3>Приложения</h3>
+            </div>
+            <button type="button" class="btn btn-add" onclick="addAppendix()">+ Добавить</button>
+          </div>
+          <div class="section-body">
+            <div id="appendices-container" class="appendices"></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div class="section-title">
+              <span>И</span>
+              <h3>Подпись и исполнитель</h3>
+            </div>
+          </div>
+          <div class="section-body grid two">
+            <div class="field">
+              <label for="signer_post">Должность подписанта <b class="req">*</b></label>
+              <input id="signer_post" type="text" name="signer_post" value="Директор" required>
+            </div>
+            <div class="field">
+              <label for="signer_name">ФИО подписанта <b class="req">*</b></label>
+              <input id="signer_name" type="text" name="signer_name" value="Коротченко Дмитрий Игоревич" required>
+            </div>
+            <div class="field">
+              <label for="contact_name">Исполнитель</label>
+              <input id="contact_name" type="text" name="contact_name" placeholder="Петрова Анна Сергеевна">
+            </div>
+            <div class="field">
+              <label for="contact_phone">Телефон исполнителя</label>
+              <input id="contact_phone" type="text" name="contact_phone" placeholder="(495) 123-44-57">
+            </div>
+          </div>
+        </section>
+
+        <div class="footer-actions">
+          <div class="footer-actions-inner">
+            <div id="status-line" class="status-line">Документ будет сформирован в формате DOCX или PDF.</div>
+            <div class="actions">
+              <button type="button" class="btn btn-secondary" onclick="resetForm()">Сбросить</button>
+              <button type="button" class="btn btn-secondary" id="pdf-btn" onclick="submitLetter('pdf')">Скачать PDF</button>
+              <button type="submit" class="btn btn-primary" id="submit-btn">
+                <span id="btn-text">Скачать DOCX</span>
+                <span class="spinner" id="btn-spinner" style="display:none"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <div id="toast-container"></div>
+
+	  <script>
+	    const form = document.getElementById('letter-form');
+	    const submitBtn = document.getElementById('submit-btn');
+	    const pdfBtn = document.getElementById('pdf-btn');
+	    const statusLine = document.getElementById('status-line');
+	    const previewPage = document.getElementById('preview-page');
+	    let appendixCount = 0;
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 5200);
+    }
+
+	    function setLoading(on, format = 'docx') {
+	      document.getElementById('btn-text').textContent = on
+	        ? `Генерация ${format.toUpperCase()}...`
+	        : 'Скачать DOCX';
+	      document.getElementById('btn-spinner').style.display = on ? '' : 'none';
+	      submitBtn.disabled = on;
+	      pdfBtn.disabled = on;
+	      statusLine.textContent = on
+	        ? `Формирую ${format.toUpperCase()}...`
+	        : 'Документ будет сформирован в формате DOCX или PDF.';
+	    }
+
+    function setDefaultDate() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      document.getElementById('date-field').value = `${dd}.${mm}.${d.getFullYear()}`;
+    }
+
+    function addAppendix() {
+      appendixCount += 1;
+      const idx = appendixCount;
+      const item = document.createElement('div');
+      item.className = 'appendix-item';
+      item.dataset.appendix = String(idx);
+      item.innerHTML = `
+        <div class="appendix-head">
+          <div class="appendix-label">Приложение ${idx}</div>
+          <button type="button" class="btn btn-danger" onclick="removeAppendix(this)">Удалить</button>
+        </div>
+        <div class="grid two">
+          <div class="field wide">
+            <label>Заголовок приложения</label>
+            <input type="text" class="app-title" placeholder="Перечень документов">
+          </div>
+          <div class="field wide">
+            <label>Текст приложения</label>
+            <textarea class="app-body" placeholder="Текст приложения"></textarea>
+          </div>
+        </div>
+	      `;
+	      document.getElementById('appendices-container').appendChild(item);
+	      renumberAppendices();
+	      renderPreview();
+	    }
+
+	    function removeAppendix(button) {
+	      button.closest('.appendix-item').remove();
+	      renumberAppendices();
+	      renderPreview();
+	    }
+
+    function renumberAppendices() {
+      document.querySelectorAll('.appendix-item').forEach((item, index) => {
+        item.querySelector('.appendix-label').textContent = `Приложение ${index + 1}`;
+      });
+    }
+
+    function collectAppendices() {
+      return Array.from(document.querySelectorAll('.appendix-item')).map(item => ({
+        title: item.querySelector('.app-title').value.trim(),
+        body: item.querySelector('.app-body').value.trim(),
+      })).filter(item => item.title || item.body);
+    }
+
+	    function collectForm() {
+	      const data = {};
+	      form.querySelectorAll('input[name], textarea[name]').forEach(input => {
+	        data[input.name] = input.value.trim();
+	      });
+	      data.appendices = collectAppendices();
+	      return data;
+	    }
+
+	    function escapeHTML(value) {
+	      return String(value || '').replace(/[&<>"']/g, char => ({
+	        '&': '&amp;',
+	        '<': '&lt;',
+	        '>': '&gt;',
+	        '"': '&quot;',
+	        "'": '&#039;',
+	      }[char]));
+	    }
+
+	    function previewValue(data, key, fallback = '') {
+	      return data[key] || fallback;
+	    }
+
+	    function labeledLine(label, value) {
+	      return value ? `${label}${value}` : '';
+	    }
+
+	    function innKppLine(inn, kpp) {
+	      if (inn && kpp) {
+	        return `ИНН ${inn} / КПП ${kpp}`;
+	      }
+	      if (inn) {
+	        return `ИНН ${inn}`;
+	      }
+	      if (kpp) {
+	        return `КПП ${kpp}`;
+	      }
+	      return '';
+	    }
+
+	    function renderLines(lines) {
+	      const rows = lines
+	        .filter(line => String(line || '').trim())
+	        .map(line => `<p>${escapeHTML(line)}</p>`);
+	      return rows.length ? rows.join('') : '<p>&nbsp;</p>';
+	    }
+
+	    function renderBody(text) {
+	      const rows = String(text || '')
+	        .split('\n')
+	        .filter(line => line.trim())
+	        .map(line => `<p>${escapeHTML(line)}</p>`);
+	      return rows.length ? rows.join('') : '<p>&nbsp;</p>';
+	    }
+
+	    function countAppendixPages(text) {
+	      return Math.max(1, Math.ceil(String(text || '').length / 2000));
+	    }
+
+	    function buildAppendixList(appendices) {
+	      if (!appendices.length) {
+	        return [];
+	      }
+
+	      const lines = [appendices.length === 1 ? 'Приложение:' : 'Приложения:'];
+	      appendices.forEach((appendix, index) => {
+	        const title = appendix.title || `Приложение ${index + 1}`;
+	        const pages = countAppendixPages(appendix.body);
+	        lines.push(
+	          appendices.length === 1
+	            ? `${title} на ${pages} л.`
+	            : `${index + 1}. ${title} на ${pages} л.`
+	        );
+	      });
+	      return lines;
+	    }
+
+	    function renderAppendixPages(appendices) {
+	      return appendices.map((appendix, index) => {
+	        const label = appendices.length === 1 ? 'Приложение' : `Приложение ${index + 1}`;
+	        const title = appendix.title || label;
+	        return `
+	          <div class="preview-appendix-page">
+	            <p class="preview-appendix-label">${escapeHTML(label)}</p>
+	            <p class="preview-appendix-title">${escapeHTML(title)}</p>
+	            <div class="preview-body">${renderBody(appendix.body)}</div>
+	          </div>
+	        `;
+	      }).join('');
+	    }
+
+	    function renderPreview() {
+	      const data = collectForm();
+	      const senderInn = previewValue(data, 'sender_inn');
+	      const senderKpp = previewValue(data, 'sender_kpp');
+	      const innKpp = innKppLine(senderInn, senderKpp);
+	      const senderShort = previewValue(data, 'sender_short', previewValue(data, 'sender_org'));
+	      const greeting = previewValue(
+	        data,
+	        'greeting',
+	        `Уважаемый ${previewValue(data, 'recipient_name')},`
+	      );
+	      const appendixList = buildAppendixList(data.appendices);
+
+	      const senderLines = [
+	        previewValue(data, 'sender_org'),
+	        previewValue(data, 'sender_name'),
+	        previewValue(data, 'sender_address'),
+	        previewValue(data, 'sender_city'),
+	        labeledLine('тел. ', previewValue(data, 'sender_phone')),
+	        labeledLine('факс ', previewValue(data, 'sender_fax')),
+	        labeledLine('E-mail: ', previewValue(data, 'sender_email')),
+	        labeledLine('ОКПО ', previewValue(data, 'sender_okpo')),
+	        labeledLine('ОГРН ', previewValue(data, 'sender_ogrn')),
+	        innKpp,
+	      ];
+	      const recipientLines = [
+	        previewValue(data, 'recipient_post'),
+	        previewValue(data, 'recipient_org'),
+	        previewValue(data, 'recipient_name'),
+	        labeledLine('факс ', previewValue(data, 'recipient_fax')),
+	      ];
+
+	      previewPage.innerHTML = `
+	        <div class="preview-logo">${escapeHTML(senderShort)}</div>
+	        <div class="preview-header">
+	          <div class="preview-sender">${renderLines(senderLines)}</div>
+	          <div class="preview-recipient">${renderLines(recipientLines)}</div>
+	        </div>
+	        <div class="preview-divider"></div>
+	        <div class="preview-date-row">
+	          <p>${escapeHTML(previewValue(data, 'date'))}</p>
+	          <p>№ ${escapeHTML(previewValue(data, 'doc_number'))}</p>
+	        </div>
+	        <p>На № ${escapeHTML(previewValue(data, 'reply_to_number', '__________'))} от ${escapeHTML(previewValue(data, 'reply_to_date', '_________'))}</p>
+	        <p class="preview-subject">${escapeHTML(previewValue(data, 'letter_subject'))}</p>
+	        <p class="preview-greeting">${escapeHTML(greeting)}</p>
+	        <div class="preview-body">${renderBody(previewValue(data, 'letter_body'))}</div>
+	        ${appendixList.length ? `<div class="preview-appendix-list">${renderLines(appendixList)}</div>` : ''}
+	        <div class="preview-signature">
+	          <p>${escapeHTML(previewValue(data, 'signer_post'))}</p>
+	          <p class="preview-sign-center">Подпись</p>
+	          <p class="preview-sign-right">${escapeHTML(previewValue(data, 'signer_name'))}</p>
+	        </div>
+	        <div class="preview-contact">
+	          ${renderLines([
+	            previewValue(data, 'contact_name'),
+	            previewValue(data, 'contact_phone'),
+	          ])}
+	        </div>
+	        ${renderAppendixPages(data.appendices)}
+	      `;
+	    }
+
+    async function parseResponse(response) {
+      try {
+        return await response.json();
+      } catch {
+        return { error: 'Сервер вернул некорректный ответ' };
+      }
+    }
+
+    async function submitLetter(format = 'docx') {
+      if (!form.reportValidity()) {
+        return;
+      }
+
+      setLoading(true, format);
+
+      try {
+        const data = collectForm();
+        data.output_format = format;
+
+        const response = await fetch('/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const result = await parseResponse(response);
+
+        if (!response.ok || !result.success) {
+          showToast(result.error || 'Не удалось сформировать документ', 'error');
+          return;
+        }
+
+        showToast(`${format.toUpperCase()} сформирован. Скачивание началось.`);
+        const link = document.createElement('a');
+        link.href = `/download/${encodeURIComponent(result.filename)}`;
+        link.download = format === 'pdf' ? 'Письмо.pdf' : 'Письмо.docx';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      } catch (error) {
+        showToast(`Не удалось связаться с сервером: ${error.message}`, 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      await submitLetter('docx');
+    });
+
+    form.addEventListener('input', renderPreview);
+
+    function resetForm() {
+      if (!confirm('Сбросить все данные формы?')) {
+        return;
+      }
+      form.reset();
+      document.getElementById('appendices-container').innerHTML = '';
+      appendixCount = 0;
+      setDefaultDate();
+      renderPreview();
+    }
+
+    setDefaultDate();
+    renderPreview();
+  </script>
+</body>
+</html>
